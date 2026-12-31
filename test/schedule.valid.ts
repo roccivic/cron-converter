@@ -100,6 +100,29 @@ const schedules = [
     next: "2013-02-11T06:00:00.000Z",
     timezone: "utc",
   },
+  {
+    // After the clocks move back from 02:00 to 01:30, rounding to
+    // the start of 01:00 would put the search back where it started.
+    schedule: "0 12 * * *",
+    now: "2016-04-02T01:00:01.000Z",
+    prev: "2016-04-02T12:00:00.000+11:00",
+    next: "2016-04-03T12:00:00.000+10:30",
+    timezone: "Australia/Lord_Howe",
+  },
+  {
+    schedule: "45 2 * * *",
+    now: "2016-10-01T15:29:00.000Z",
+    prev: "2016-10-01T02:45:00.000+10:30",
+    next: "2016-10-02T02:45:00.000+11:00",
+    timezone: "Australia/Lord_Howe",
+  },
+  {
+    schedule: "45 2 * * *",
+    now: "2024-04-06T13:24:00.000Z",
+    prev: "2024-04-07T02:45:00.000+13:45",
+    next: "2024-04-07T02:45:00.000+12:45",
+    timezone: "Pacific/Chatham",
+  },
   // Last day of month alias
   {
     schedule: "55 23 L * *",
