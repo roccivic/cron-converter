@@ -103,7 +103,7 @@ const findDate = (arr: number[][], date: DateTime, reverse: boolean) => {
     date = shiftMonth(arr, date, operation, reset);
     [date, monthChanged] = shiftDay(arr, date, operation, reset);
     if (!monthChanged) {
-      [date, dayChanged] = shiftHour(arr, date, operation, reset);
+      [date, dayChanged] = shiftHour(arr, date, operation);
       if (!dayChanged) {
         [date, hourChanged] = shiftMinute(arr, date, operation, reset);
         if (!hourChanged) {
@@ -176,18 +176,20 @@ const shiftDay = (
  * @param arr The cron schedule as an array
  * @param date The date to shift
  * @param operation The function to call on date: 'plus' or 'minus'
- * @param reset The function to call on date: 'startOf' or 'endOf'
- * @return Whether the hour of the date was changed
+ * @return Whether the day of the date was changed
  */
 const shiftHour = (
   arr: number[][],
   date: DateTime,
-  operation: "plus" | "minus",
-  reset: "startOf" | "endOf"
+  operation: "plus" | "minus"
 ): [DateTime, boolean] => {
   const currentDay = date.day;
   while (arr[1].indexOf(date.hour) === -1) {
-    date = date[operation]({ hours: 1 })[reset]("hour");
+    // Skip to the next hour boundary unless a clock change intervenes.
+    // Rounding a repeated partial hour can return us to the same instant.
+    const minutes = operation === "plus" ? 60 - date.minute : date.minute + 1;
+    const boundary = date[operation]({ minutes });
+    date = boundary.offset === date.offset ? boundary : date[operation]({ minutes: 1 });
     if (currentDay !== date.day) {
       return [date, true];
     }
